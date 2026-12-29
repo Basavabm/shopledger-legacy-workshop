@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build and start
+        run: docker compose up -d --build
+
+      - name: Smoke test
+        run: |
+          sleep 10
+          curl -f http://localhost:8081
+          curl -f http://localhost:8081/api/reports/dashboard
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Clean up
+        if: always()
+        run: docker compose down -v
