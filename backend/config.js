@@ -5,12 +5,12 @@ module.exports = {
   adminKey: 'shopledger-admin-2021',
 
   shop: {
-    name: 'Corner Shop Kirana & Wholesale',
+    name: 'Corner Shop Bhuvan & Wholesale',
     tagline: 'Est. 1998 • FMCG, Staples & Bulk Provisions',
-    address: '14 Market Road, Sadashiv Peth, Pune 411030',
+    address: 'Old Airport Road, Indiranagar, Bengaluru 560038',
     phone: '+91 20 2447 8910',
-    gstin: '27AAAAA0000A1Z5',
-    stateCode: '27 (Maharashtra)'
+    gstin: '29AAAAA0000A1Z5',
+    stateCode: '29 (Karnataka)'
   },
 
   tax: {

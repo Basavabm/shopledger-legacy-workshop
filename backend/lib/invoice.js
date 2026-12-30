@@ -1,4 +1,5 @@
 var config = require('../config');
+var taxLib = require('./tax');
 
 function esc(s) {
   return String(s == null ? '' : s)
@@ -19,8 +20,9 @@ exports.computeInvoiceFigures = function (order) {
 
   (order.items || []).forEach(function (it) {
     var line = it.price * it.qty;
-    var rate = it.gstRate ? (it.gstRate / 100) : config.tax.defaultRate;
-    var lineTax = line * rate;
+    var rate = taxLib.getRateForItem(it);
+    var ratio = order.subtotal ? (order.discount || 0) / order.subtotal : 0;
+    var lineTax = (line - line * ratio) * rate;
     sub += line;
     tax += lineTax;
 
@@ -36,14 +38,10 @@ exports.computeInvoiceFigures = function (order) {
     });
   });
 
-  var disc = 0;
-  var c = config.coupons[order.coupon];
-  if (c) {
-    if (c.type === 'percent') disc = (sub + tax) * c.value / 100;
-    else disc = c.value;
-  }
-
-  var total = sub + tax - disc;
+  // Use ledger figures: GST is charged after discount
+  var disc = Number(order.discount || 0);
+  tax = Number(order.tax || 0);
+  var total = Number(order.total || 0);
 
   return {
     subtotal: round2(sub),
@@ -129,7 +127,7 @@ exports.render = function (order) {
     '</table></div>' +
     mismatchBanner +
     '<div class="actions">' +
-    '<span>Computer generated tax invoice &middot; Subject to Pune Jurisdiction</span>' +
+    '<span>Computer generated tax invoice &middot; Subject to Bengaluru Jurisdiction</span>' +
     '<button class="btn-print" onclick="window.print()">Print Invoice</button>' +
     '</div>' +
     '</div></body></html>';

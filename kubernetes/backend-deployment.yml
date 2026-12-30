@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ledger-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: backend}
+  template:
+    metadata:
+      labels: {app: backend}
+    spec:
+      initContainers:
+        - name: seed-data
+          image: basavabm/shopledger-backend:v1
+          command: ["sh", "-c", "[ -f /seed/db.json ] || cp /app/data/db.json /seed/"]
+          volumeMounts:
+            - {name: data, mountPath: /seed}
+      containers:
+        - name: backend
+          image: basavabm/shopledger-backend:v1
+          ports:
+            - containerPort: 3000
+          volumeMounts:
+            - {name: data, mountPath: /app/data}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: ledger-data
