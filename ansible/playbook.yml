@@ -1,0 +1,27 @@
+- name: Deploy ShopLedger to Minikube
+  hosts: local
+  gather_facts: false
+  tasks:
+    - name: Start Minikube
+      command: minikube start --driver=docker
+
+    - name: Enable Ingress
+      command: minikube addons enable ingress
+
+    - name: Wait for Ingress controller
+      command: kubectl rollout status deploy/ingress-nginx-controller -n ingress-nginx --timeout=180s
+
+    - name: Apply manifests
+      command: kubectl apply -f {{ playbook_dir }}/../kubernetes/
+
+    - name: Wait for rollout
+      command: kubectl rollout status deploy/{{ item }} --timeout=180s
+      loop: [backend, frontend]
+
+    - name: Show resources
+      command: kubectl get pods,svc,ingress
+      register: result
+
+    - name: Print
+      debug:
+        var: result.stdout_lines
