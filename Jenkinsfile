@@ -2,6 +2,7 @@ pipeline {
     agent any
     environment {
         PROJECT = 'shopledger-legacy-workshop'
+        ADMIN_KEY = credentials('admin-key')
     }
     stages {
         stage('SonarQube Scan') {
